@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIRVE | Rotary Club de Lima — Acceso al Sistema</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <main class="login-page">
+    <!-- Lado izquierdo: Identidad Rotary Club de Lima + SIRVE -->
+    <section class="login-hero">
+      <div>
+        <div class="logo-showcase">
+          <img
+            src="img/logo-sirve.png"
+            alt="Rotary Club de Lima | SIRVE"
+            onerror="this.outerHTML='<strong style=\'color:#0050a2; font-size:1.1rem;\'>Rotary Club de Lima <span style=\'color:#f7a81b;\'>|</span> SIRVE</strong>'"
+          />
+        </div>
+      </div>
+
+      <div class="hero-body">
+        <div class="hero-tag">★ Rotary Club de Lima · Distrito 4455 · Período 2026–2027</div>
+        <h1>
+          Menos tiempo en papeles, <span class="gold-highlight">más tiempo para servir.</span>
+        </h1>
+        <p>
+          <strong>SIRVE</strong> centraliza en un solo lugar el padrón de socios, cuotas, ingresos y egresos con doble aprobación, mesa de partes virtual, archivo documental y proyectos de servicio.
+        </p>
+
+        <div class="hero-pillars">
+          <div class="pillar-item">
+            <div class="pillar-icon">💰</div>
+            <strong>Control Financiero y Doble Firma</strong>
+            <span>Fondos separados, cierre mensual y trazabilidad completa.</span>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-icon">📄</div>
+            <strong>Integridad Documental (SGD)</strong>
+            <span>Huella SHA-256, correlativos y conservación de 5 años.</span>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-icon">🛡️</div>
+            <strong>Seguridad y Ley N.° 29733</strong>
+            <span>Perfiles diferenciados, doble verificación (2FA) y bitácora.</span>
+          </div>
+          <div class="pillar-item">
+            <div class="pillar-icon">🔄</div>
+            <strong>Entrega de Cargo Digital</strong>
+            <span>Traspaso ordenado de directiva, permisos y saldos en julio.</span>
+          </div>
+        </div>
+
+        <div class="public-portal-box">
+          <div>
+            <h3>¿Eres persona externa o institución?</h3>
+            <p>Presenta solicitudes en línea, recibe tu cargo con código QR y consulta el estado sin iniciar sesión.</p>
+          </div>
+          <a href="mesa-partes.html" class="btn btn-accent">
+            Mesa de Partes Pública →
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-footer">
+        <span>«Dar de Sí antes de Pensar en Sí»</span>
+        <span>SIRVE v1.0 · PostgreSQL / Supabase</span>
+      </div>
+    </section>
+
+    <!-- Lado derecho: Formulario de inicio de sesión -->
+    <section class="login-panel">
+      <div class="login-card">
+        <div class="login-card-head">
+          <span class="login-card-badge">● Acceso Institucional Seguro</span>
+          <h2>Iniciar Sesión</h2>
+          <p>Ingresa con tu cuenta institucional para acceder a tu panel de gestión.</p>
+        </div>
+
+        <div id="loginAlert" class="alert-inline"></div>
+
+        <!-- Paso 1: Credenciales -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="selectClub">Club asignado</label>
+            <select id="selectClub" class="form-select"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputCorreo">Correo institucional</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">✉</span>
+              <input
+                type="email"
+                id="inputCorreo"
+                class="form-control"
+                placeholder="ejemplo@sirve.pe"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputClave">Contraseña</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon">🔒</span>
+              <input
+                type="password"
+                id="inputClave"
+                class="form-control"
+                style="padding-right: 42px;"
+                placeholder="••••••••"
+                required
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                id="btnToggleClave"
+                onclick="toggleClave()"
+                title="Mostrar u ocultar contraseña"
+              >👁</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btnIngresar">
+            Continuar al sistema →
+          </button>
+        </form>
+
+        <!-- Paso 2: Doble Verificación (2FA) -->
+        <div id="twofaBox" class="twofa-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="color:var(--primary); font-size:0.95rem;">🔐 Doble Verificación (2FA)</strong>
+            <span class="badge badge-warning">Cargo crítico</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--text-muted);">
+            Por política de seguridad de SIRVE, los perfiles de Administración, Presidencia y Tesorería requieren código temporal.
+          </p>
+          <div id="twofaDemoHint" class="twofa-hint"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputCodigo2FA">Código de 6 dígitos</label>
+            <input
+              type="text"
+              id="inputCodigo2FA"
+              class="form-control twofa-code-input"
+              maxlength="6"
+              placeholder="000000"
+            />
+          </div>
+
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn btn-outline" id="btnCancelar2FA" style="flex:1;">Volver</button>
+            <button type="button" class="btn btn-primary" id="btnConfirmar2FA" style="flex:2;">Verificar e ingresar</button>
+          </div>
+        </div>
+
+        <!-- Accesos rápidos de demostración -->
+        <div class="demo-divider">Accesos rápidos de demostración (clave: 123456)</div>
+        <div class="demo-profiles-grid" id="demoProfilesGrid"></div>
+
+        <div class="login-utility-row">
+          <span>Datos guardados localmente</span>
+          <button type="button" class="link-subtle" id="btnResetDemo">Restaurar datos iniciales</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/datos.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let usuarioPendiente2FA = null;
+    let codigo2FAGenerado = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      cargarClubes();
+      cargarPerfilesDemo();
+
+      document.getElementById('loginForm').addEventListener('submit', manejarLogin);
+      document.getElementById('btnConfirmar2FA').addEventListener('click', confirmar2FA);
+      document.getElementById('btnCancelar2FA').addEventListener('click', cancelar2FA);
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        SIRVE_DB.reset();
+        cargarClubes();
+        cargarPerfilesDemo();
+        mostrarToast('Datos de demostración restaurados correctamente.', 'success');
+      });
+    });
+
+    function toggleClave() {
+      const input = document.getElementById('inputClave');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function cargarClubes() {
+      const db = SIRVE_DB.get();
+      const select = document.getElementById('selectClub');
+      select.innerHTML = db.clubes
+        .map(c => `<option value="${c.id}">${c.nombre} (Distrito ${c.distrito})</option>`)
+        .join('');
+    }
+
+    function cargarPerfilesDemo() {
+      const db = SIRVE_DB.get();
+      const grid = document.getElementById('demoProfilesGrid');
+      const etiquetas = {
+        admin: 'Administrador',
+        presidencia: 'Presidencia',
+        tesoreria: 'Tesorería',
+        secretaria: 'Secretaría',
+        fundacion: 'Comité Fundación',
+        membresia: 'Comité Membresía',
+        socio: 'Socio Activo',
+        distrito: 'Gestión Distrital'
+      };
+      grid.innerHTML = db.usuarios.map(u => `
+        <button type="button" class="demo-role-btn" onclick="autocompletarDemo('${u.correo}')">
+          <strong>${etiquetas[u.rol] || u.rolLabel} ${u.requiere2FA ? '🔐' : ''}</strong>
+          <span>${u.correo}</span>
+        </button>
+      `).join('');
+    }
+
+    function autocompletarDemo(correo) {
+      cancelar2FA();
+      document.getElementById('inputCorreo').value = correo;
+      document.getElementById('inputClave').value = '123456';
+      mostrarAlerta(`Perfil listo: <strong>${correo}</strong>. Haz clic en "Continuar al sistema".`, 'info');
+    }
+
+    function mostrarAlerta(html, tipo) {
+      const box = document.getElementById('loginAlert');
+      box.innerHTML = html;
+      box.className = `alert-inline show ${tipo}`;
+    }
+
+    function ocultarAlerta() {
+      document.getElementById('loginAlert').className = 'alert-inline';
+    }
+
+    function manejarLogin(e) {
+      e.preventDefault();
+      ocultarAlerta();
+
+      const correo = document.getElementById('inputCorreo').value;
+      const clave = document.getElementById('inputClave').value;
+      const clubId = document.getElementById('selectClub').value;
+
+      const usuario = SIRVE_AUTH.validarCredenciales(correo, clave);
+      if (!usuario) {
+        mostrarAlerta('Credenciales incorrectas. Usa cualquiera de los perfiles de demostración (clave: 123456).', 'error');
+        return;
+      }
+
+      if (usuario.requiere2FA) {
+        usuarioPendiente2FA = { usuario, clubId };
+        codigo2FAGenerado = String(Math.floor(100000 + Math.random() * 900000));
+
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('twofaBox').classList.add('active');
+        document.getElementById('twofaDemoHint').innerHTML =
+          `<strong>Simulador 2FA (Demo):</strong> Tu código temporal es <strong>${codigo2FAGenerado}</strong>`;
+        document.getElementById('inputCodigo2FA').value = codigo2FAGenerado;
+        document.getElementById('inputCodigo2FA').focus();
+
+        mostrarToast(`Código 2FA enviado al perfil ${usuario.rolLabel}: ${codigo2FAGenerado}`, 'warning', 6000);
+      } else {
+        SIRVE_AUTH.guardarSesion(usuario, clubId);
+        window.location.href = 'sistema.html';
+      }
+    }
+
+    function confirmar2FA() {
+      const ingresado = document.getElementById('inputCodigo2FA').value.trim();
+      if (ingresado !== codigo2FAGenerado) {
+        mostrarAlerta('El código de 6 dígitos no coincide. Revisa el código temporal.', 'error');
+        return;
+      }
+      SIRVE_AUTH.guardarSesion(usuarioPendiente2FA.usuario, usuarioPendiente2FA.clubId);
+      window.location.href = 'sistema.html';
+    }
+
+    function cancelar2FA() {
+      usuarioPendiente2FA = null;
+      codigo2FAGenerado = '';
+      document.getElementById('twofaBox').classList.remove('active');
+      document.getElementById('loginForm').style.display = 'block';
+      ocultarAlerta();
+    }
+  </script>
+</body>
+</html>

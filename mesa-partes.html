@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIRVE | Rotary Club de Lima — Mesa de Partes Virtual</title>
+  <link rel="icon" type="image/png" href="img/logo-sirve.png" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <!-- Encabezado público -->
+  <header class="public-header">
+    <div class="public-header-inner">
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <a href="index.html" class="logo-pill-header" title="Volver al inicio">
+          <img
+            src="img/logo-sirve.png"
+            alt="Rotary Club de Lima | SIRVE"
+            onerror="this.outerHTML='<strong style=\'color:#0050a2;\'>Rotary Club de Lima | SIRVE</strong>'"
+          />
+        </a>
+        <div>
+          <div style="font-size:0.98rem; font-weight:700; color:#fff;">Mesa de Partes Virtual</div>
+          <div style="font-size:0.76rem; color:#cce3fb;">Atención Ciudadana e Institucional · Distrito 4455</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="badge badge-warning">Acceso Público · 24/7</span>
+        <a href="index.html" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">
+          ← Acceso Interno (Login)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="public-container">
+    <!-- Banner informativo -->
+    <section class="public-hero-banner">
+      <div>
+        <h1>Mesa de Partes Virtual</h1>
+        <p>
+          Presenta solicitudes de apoyo, invitaciones, propuestas de convenio o reclamos sin acercarte presencialmente. Cada documento recibe un <strong>código de cargo único</strong>, <strong>código QR</strong> y <strong>huella digital SHA-256</strong>.
+        </p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; font-size:0.82rem; color:var(--text-muted);">
+        <span>✔ Formato admitido: <strong>PDF firmado (máx. 10 MB)</strong></span>
+        <span>✔ Conservación digital: <strong>Mínimo 5 años</strong></span>
+        <span>✔ Marco legal: <strong>Ley N.° 29733 y Ley N.° 27269</strong></span>
+      </div>
+    </section>
+
+    <!-- Pestañas principales -->
+    <div class="tabs-bar">
+      <button type="button" class="tab-btn active" id="tabBtnRegistro" onclick="cambiarTab('registro')">
+        📄 Presentar Solicitud
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnConsulta" onclick="cambiarTab('consulta')">
+        🔎 Consultar Estado de Trámite
+      </button>
+    </div>
+
+    <!-- ===================================================
+         PESTAÑA 1: PRESENTAR SOLICITUD
+         =================================================== -->
+    <section id="paneRegistro" class="tab-pane active">
+      <div class="grid-mpv" id="contenedorFormulario">
+        <!-- Formulario principal -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Datos de la Solicitud</h2>
+            <span class="badge badge-primary">Paso 1 de 5 · Presentación</span>
+          </div>
+
+          <form id="formMesaPartes">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="mpClub">Club destinatario *</label>
+                <select id="mpClub" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mpTipo">Tipo de trámite *</label>
+                <select id="mpTipo" class="form-select" required>
+                  <option value="Pedido de apoyo" data-dias="7">Pedido de apoyo (Plazo: 7 días)</option>
+                  <option value="Propuesta de convenio" data-dias="10">Propuesta de convenio (Plazo: 10 días)</option>
+                  <option value="Invitación" data-dias="5">Invitación a evento (Plazo: 5 días)</option>
+                  <option value="Solicitud de ingreso" data-dias="15">Solicitud de ingreso como socio (Plazo: 15 días)</option>
+                  <option value="Reclamo o sugerencia" data-dias="5">Reclamo o sugerencia (Plazo: 5 días)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="mpDocId">DNI (8 dígitos) o RUC (11 dígitos) *</label>
+                <div style="display:flex; gap:8px;">
+                  <input
+                    type="text"
+                    id="mpDocId"
+                    class="form-control"
+                    placeholder="Ej. 20541289311 o 45887120"
+                    maxlength="11"
+                    required
+                  />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="validarIdentidadDemo()" title="Simular consulta API RENIEC/SUNAT">
+                    Validar
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="mpRemitente">Nombre completo o Razón Social *</label>
+                <input
+                  type="text"
+                  id="mpRemitente"
+                  class="form-control"
+                  placeholder="Ej. I.E. N.° 7054 o Juan Pérez"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="mpCorreo">Correo para recibir el Cargo y avisos *</label>
+                <input
+                  type="email"
+                  id="mpCorreo"
+                  class="form-control"
+                  placeholder="contacto@institucion.pe"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mpTelefono">Teléfono / WhatsApp de contacto</label>
+                <input
+                  type="tel"
+                  id="mpTelefono"
+                  class="form-control"
+                  placeholder="999 888 777"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mpAsunto">Asunto de la solicitud *</label>
+              <input
+                type="text"
+                id="mpAsunto"
+                class="form-control"
+                placeholder="Resumen breve y claro del pedido o documento"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mpDescripcion">Detalle adicional (opcional)</label>
+              <textarea
+                id="mpDescripcion"
+                class="form-control"
+                rows="3"
+                placeholder="Indica número de beneficiarios, fechas propuestas o referencias..."
+              ></textarea>
+            </div>
+
+            <!-- Carga de archivo PDF con cálculo SHA-256 -->
+            <div class="form-group">
+              <label class="form-label">Documento principal en PDF (ya firmado) *</label>
+              <div class="dropzone" id="dropzonePdf" onclick="document.getElementById('mpArchivo').click()">
+                <input type="file" id="mpArchivo" accept=".pdf,application/pdf" />
+                <div style="font-size:1.5rem; margin-bottom:4px;">📎</div>
+                <strong id="pdfNombreLabel" style="color:var(--primary); font-size:0.9rem;">
+                  Haz clic aquí para seleccionar tu archivo PDF
+                </strong>
+                <div id="pdfDetalleLabel" style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+                  Peso máximo permitido: 10 MB · Se generará huella de integridad SHA-256
+                </div>
+              </div>
+              <div id="previewHashWrap" style="display:none;">
+                <div class="hash-box" id="previewHashText"></div>
+              </div>
+            </div>
+
+            <!-- Consentimiento Ley 29733 -->
+            <label class="consent-box">
+              <input type="checkbox" id="mpConsentimiento" required />
+              <span>
+                Declaro que la información y el PDF adjunto son verídicos y autorizo el tratamiento de mis datos personales únicamente para la gestión y seguimiento de este trámite, conforme a la <strong>Ley N.° 29733</strong> y su reglamento (D.S. N.° 016-2024-JUS).
+              </span>
+            </label>
+
+            <div style="display:flex; gap:12px; justify-content:flex-end; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" onclick="autocompletarTramiteDemo()">
+                ✨ Llenar datos de prueba
+              </button>
+              <button type="submit" class="btn btn-primary" id="btnEnviarTramite">
+                Registrar Trámite y Generar Cargo →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Columna lateral informativa -->
+        <aside style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">¿Cómo funciona el trámite?</h3>
+            <div class="timeline">
+              <div class="timeline-item">
+                <strong style="font-size:0.86rem;">1. Presentación en línea</strong>
+                <p style="font-size:0.8rem; color:var(--text-muted);">Envías tu PDF firmado y obtienes tu cargo instantáneo con QR.</p>
+              </div>
+              <div class="timeline-item">
+                <strong style="font-size:0.86rem;">2. Revisión de Secretaría</strong>
+                <p style="font-size:0.8rem; color:var(--text-muted);">Se verifica que el expediente esté completo. Si falta algo, pasa a <em>Observado</em> para subsanar.</p>
+              </div>
+              <div class="timeline-item">
+                <strong style="font-size:0.86rem;">3. Derivación al área</strong>
+                <p style="font-size:0.8rem; color:var(--text-muted);">Se deriva a Presidencia, Tesorería o Comité de La Fundación con control de plazos.</p>
+              </div>
+              <div class="timeline-item">
+                <strong style="font-size:0.86rem;">4. Respuesta y archivo</strong>
+                <p style="font-size:0.8rem; color:var(--text-muted);">Recibes respuesta oficial y el expediente se archiva con trazabilidad por 5 años.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--info-soft); border-color:#bae6fd;">
+            <h3 class="card-title" style="color:var(--info); margin-bottom:6px; font-size:0.95rem;">
+              ℹ Sobre la firma digital (Ley N.° 27269)
+            </h3>
+            <p style="font-size:0.82rem; color:#0c4a6e;">
+              Si tu institución requiere firma digital certificada, firma tu documento PDF previamente con tu certificado oficial antes de cargarlo aquí. El sistema protegerá su integridad mediante un hash <strong>SHA-256</strong>.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Resultado: Cargo de Recepción Oficial (oculto hasta registrar) -->
+      <div id="cargoContainer" style="display:none; max-width:860px; margin:0 auto;">
+        <div class="cargo-card" id="cargoPrintArea">
+          <div class="cargo-header">
+            <div>
+              <span class="badge badge-success" style="margin-bottom:6px;">✔ Cargo de Recepción Oficial</span>
+              <div class="cargo-code" id="cargoCodigo">MPV-2026-0000</div>
+              <div style="font-size:0.82rem; color:var(--text-muted);" id="cargoClubFecha"></div>
+            </div>
+            <div style="text-align:right;">
+              <img
+                src="img/logo-sirve.png"
+                alt="Rotary Club de Lima | SIRVE"
+                class="logo-cargo"
+                onerror="this.outerHTML='<strong style=\'color:#0050a2;\'>Rotary Club de Lima | SIRVE</strong>'"
+              />
+              <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">Mesa de Partes Virtual · Cargo Oficial</div>
+            </div>
+          </div>
+
+          <div class="cargo-grid">
+            <div>
+              <div class="cargo-meta">
+                <div><span>Remitente</span><strong id="cargoRemitente"></strong></div>
+                <div><span>DNI / RUC</span><strong id="cargoDocId"></strong></div>
+                <div><span>Tipo de trámite</span><strong id="cargoTipo"></strong></div>
+                <div><span>Plazo estimado de atención</span><strong id="cargoPlazo"></strong></div>
+                <div><span>Correo notificado</span><strong id="cargoCorreo"></strong></div>
+                <div><span>Archivo adjunto</span><strong id="cargoArchivo"></strong></div>
+              </div>
+
+              <div style="margin-top:14px; font-size:0.86rem;">
+                <span style="display:block; font-size:0.74rem; color:var(--text-muted); text-transform:uppercase; font-weight:600;">Asunto</span>
+                <p id="cargoAsunto" style="margin-top:2px; font-weight:600;"></p>
+              </div>
+
+              <div style="margin-top:14px;">
+                <span style="display:block; font-size:0.74rem; color:var(--text-muted); text-transform:uppercase; font-weight:600;">
+                  Huella Digital de Integridad (SHA-256)
+                </span>
+                <div class="hash-box" id="cargoHash"></div>
+              </div>
+            </div>
+
+            <div class="qr-wrap">
+              <div id="cargoQR"></div>
+              <span style="font-size:0.72rem; color:var(--text-muted); margin-top:8px;">
+                Escanea para validar autenticidad del cargo
+              </span>
+            </div>
+          </div>
+
+          <div class="no-print" style="display:flex; gap:10px; justify-content:flex-end; margin-top:22px; padding-top:16px; border-top:1px solid var(--border); flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" onclick="nuevoTramite()">
+              + Presentar otra solicitud
+            </button>
+            <button type="button" class="btn btn-outline" id="btnIrSeguimientoCargo">
+              🔎 Ver en Seguimiento
+            </button>
+            <button type="button" class="btn btn-primary" onclick="window.print()">
+              🖨 Imprimir / Guardar Cargo PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         PESTAÑA 2: CONSULTAR ESTADO DE TRÁMITE
+         =================================================== -->
+    <section id="paneConsulta" class="tab-pane">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <h2 class="card-title">Seguimiento de Expediente en Tiempo Real</h2>
+          <span class="badge badge-info">Consulta sin contraseña</span>
+        </div>
+
+        <form id="formConsulta" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+          <input
+            type="text"
+            id="inputBuscarCodigo"
+            class="form-control"
+            style="flex:1; min-width:240px;"
+            placeholder="Ingresa tu Código de Cargo (ej. MPV-2026-0001) o tu DNI/RUC"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Buscar Expediente</button>
+        </form>
+
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.8rem; color:var(--text-muted);">
+          <span>Expedientes registrados (clic para probar):</span>
+          <div id="chipsExpedientes" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        </div>
+      </div>
+
+      <!-- Resultado de consulta -->
+      <div id="resultadoConsulta" style="display:none;"></div>
+    </section>
+  </main>
+
+  <script src="js/datos.js"></script>
+  <script>
+    let archivoSeleccionado = null;
+    let hashCalculado = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      cargarClubesSelect();
+      renderChipsExpedientes();
+
+      document.getElementById('mpArchivo').addEventListener('change', manejarSeleccionPDF);
+      document.getElementById('formMesaPartes').addEventListener('submit', registrarTramite);
+      document.getElementById('formConsulta').addEventListener('submit', buscarTramiteForm);
+    });
+
+    function cambiarTab(tab) {
+      document.getElementById('tabBtnRegistro').classList.toggle('active', tab === 'registro');
+      document.getElementById('tabBtnConsulta').classList.toggle('active', tab === 'consulta');
+      document.getElementById('paneRegistro').classList.toggle('active', tab === 'registro');
+      document.getElementById('paneConsulta').classList.toggle('active', tab === 'consulta');
+      if (tab === 'consulta') renderChipsExpedientes();
+    }
+
+    function cargarClubesSelect() {
+      const db = SIRVE_DB.get();
+      document.getElementById('mpClub').innerHTML = db.clubes
+        .map(c => `<option value="${c.id}">${c.nombre} (Distrito ${c.distrito})</option>`)
+        .join('');
+    }
+
+    function validarIdentidadDemo() {
+      const doc = document.getElementById('mpDocId').value.trim();
+      if (doc.length !== 8 && doc.length !== 11) {
+        mostrarToast('Ingresa 8 dígitos para DNI o 11 dígitos para RUC.', 'warning');
+        return;
+      }
+      const ejemplos = {
+        '20541289311': 'I.E. N.° 7054 Villa María del Triunfo',
+        '20601234567': 'ONG Manos Solidarias del Perú',
+        '45887120': 'Mariana Torres Chávez',
+        '44812903': 'Asociación Vecinal Los Jardines'
+      };
+      const nombreDetectado = ejemplos[doc] || (doc.length === 11
+        ? `Entidad Registrada RUC ${doc} S.A.C.`
+        : `Ciudadano Verificado RENIEC (${doc})`);
+      document.getElementById('mpRemitente').value = nombreDetectado;
+      mostrarToast(`Validación ${doc.length === 11 ? 'SUNAT' : 'RENIEC'} simulada correctamente.`, 'success');
+    }
+
+    async function manejarSeleccionPDF(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.name.toLowerCase().endsWith('.pdf')) {
+        mostrarToast('Solo se permiten archivos en formato PDF.', 'error');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        mostrarToast('El archivo supera el límite máximo de 10 MB.', 'error');
+        e.target.value = '';
+        return;
+      }
+
+      archivoSeleccionado = file;
+      const pesoKB = (file.size / 1024).toFixed(1);
+      document.getElementById('dropzonePdf').classList.add('has-file');
+      document.getElementById('pdfNombreLabel').textContent = `📄 ${file.name} (${pesoKB} KB)`;
+      document.getElementById('pdfDetalleLabel').textContent = 'Calculando huella digital SHA-256...';
+
+      // Calcular SHA-256 real sobre el contenido del archivo
+      try {
+        const buffer = await file.arrayBuffer();
+        const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+        hashCalculado = Array.from(new Uint8Array(hashBuffer))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join('');
+      } catch {
+        hashCalculado = await SIRVE_DB.generarHashSHA256(`${file.name}|${file.size}|${Date.now()}`);
+      }
+
+      document.getElementById('pdfDetalleLabel').textContent = '✔ Integridad verificada · Listo para enviar';
+      document.getElementById('previewHashWrap').style.display = 'block';
+      document.getElementById('previewHashText').textContent = `SHA-256: ${hashCalculado}`;
+    }
+
+    async function autocompletarTramiteDemo() {
+      document.getElementById('mpDocId').value = '20601234567';
+      document.getElementById('mpRemitente').value = 'ONG Manos Solidarias del Perú';
+      document.getElementById('mpCorreo').value = 'proyectos@manossolidarias.org.pe';
+      document.getElementById('mpTelefono').value = '987654321';
+      document.getElementById('mpTipo').value = 'Pedido de apoyo';
+      document.getElementById('mpAsunto').value = 'Solicitud de cofinanciamiento para campaña de salud visual escolar';
+      document.getElementById('mpDescripcion').value = 'Beneficiará a 120 estudiantes de nivel primaria en abril 2027.';
+      document.getElementById('mpConsentimiento').checked = true;
+
+      archivoSeleccionado = { name: 'SOLICITUD-CAMPANA-VISUAL-2026.pdf', size: 428500 };
+      hashCalculado = await SIRVE_DB.generarHashSHA256(archivoSeleccionado.name + Date.now());
+      document.getElementById('dropzonePdf').classList.add('has-file');
+      document.getElementById('pdfNombreLabel').textContent = `📄 ${archivoSeleccionado.name} (418.5 KB · Simulado)`;
+      document.getElementById('pdfDetalleLabel').textContent = '✔ Documento de prueba listo';
+      document.getElementById('previewHashWrap').style.display = 'block';
+      document.getElementById('previewHashText').textContent = `SHA-256: ${hashCalculado}`;
+      mostrarToast('Formulario completado con datos de demostración.', 'info');
+    }
+
+    async function registrarTramite(e) {
+      e.preventDefault();
+
+      if (!archivoSeleccionado) {
+        mostrarToast('Debes adjuntar el documento PDF (o usar "Llenar datos de prueba").', 'warning');
+        return;
+      }
+
+      const db = SIRVE_DB.get();
+      const clubId = document.getElementById('mpClub').value;
+      const club = db.clubes.find(c => c.id === clubId);
+      const tipoSelect = document.getElementById('mpTipo');
+      const tipo = tipoSelect.value;
+      const diasPlazo = Number(tipoSelect.selectedOptions[0].dataset.dias || 7);
+
+      // Generar correlativo único
+      const anio = new Date().getFullYear();
+      const correlativo = String(db.tramites.length + 1).padStart(4, '0');
+      const codigo = `MPV-${anio}-${correlativo}`;
+
+      const ahora = new Date();
+      const fechaHora = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')} ${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+
+      const limiteDate = new Date(ahora);
+      limiteDate.setDate(limiteDate.getDate() + diasPlazo);
+      const plazoLimite = limiteDate.toISOString().split('T')[0];
+
+      const nuevoTramite = {
+        id: codigo,
+        clubId,
+        fecha: fechaHora,
+        remitente: document.getElementById('mpRemitente').value.trim(),
+        documentoId: document.getElementById('mpDocId').value.trim(),
+        correo: document.getElementById('mpCorreo').value.trim(),
+        telefono: document.getElementById('mpTelefono').value.trim(),
+        tipo,
+        asunto: document.getElementById('mpAsunto').value.trim(),
+        descripcion: document.getElementById('mpDescripcion').value.trim(),
+        archivo: archivoSeleccionado.name,
+        hash: hashCalculado,
+        areaAsignada: 'Secretaría',
+        plazoLimite,
+        estado: 'Recibido',
+        historial: [
+          {
+            fecha: fechaHora,
+            accion: 'Registro en Mesa de Partes Virtual',
+            usuario: 'Portal Externo',
+            nota: `Cargo ${codigo} emitido automáticamente. Archivo: ${archivoSeleccionado.name}.`
+          }
+        ]
+      };
+
+      db.tramites.unshift(nuevoTramite);
+      SIRVE_DB.save(db);
+      SIRVE_DB.registrarBitacora(
+        nuevoTramite.remitente,
+        'Persona externa',
+        'Mesa de Partes',
+        `Ingresó trámite ${codigo} (${tipo}) hacia ${club ? club.nombre : clubId}.`
+      );
+
+      mostrarCargoOficial(nuevoTramite, club);
+      renderChipsExpedientes();
+      mostrarToast(`Trámite ${codigo} registrado exitosamente. Ya es visible en el sistema interno.`, 'success', 5000);
+    }
+
+    function mostrarCargoOficial(tramite, club) {
+      document.getElementById('contenedorFormulario').style.display = 'none';
+      document.getElementById('cargoContainer').style.display = 'block';
+
+      document.getElementById('cargoCodigo').textContent = tramite.id;
+      document.getElementById('cargoClubFecha').textContent =
+        `${club ? club.nombre : tramite.clubId} · Registrado el ${tramite.fecha}`;
+      document.getElementById('cargoRemitente').textContent = tramite.remitente;
+      document.getElementById('cargoDocId').textContent = tramite.documentoId;
+      document.getElementById('cargoTipo').textContent = tramite.tipo;
+      document.getElementById('cargoPlazo').textContent = `Hasta ${tramite.plazoLimite}`;
+      document.getElementById('cargoCorreo').textContent = tramite.correo;
+      document.getElementById('cargoArchivo').textContent = tramite.archivo;
+      document.getElementById('cargoAsunto').textContent = tramite.asunto;
+      document.getElementById('cargoHash').textContent = tramite.hash;
+
+      // Generar código QR (imagen real con respaldo SVG si no hay internet)
+      const qrPayload = encodeURIComponent(`SIRVE|${tramite.id}|${tramite.fecha}|${tramite.hash.slice(0, 16)}`);
+      const qrBox = document.getElementById('cargoQR');
+      qrBox.innerHTML = `
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=132x132&data=${qrPayload}"
+          alt="QR ${tramite.id}"
+          width="132"
+          height="132"
+          style="border-radius:6px;"
+          onerror="this.outerHTML = generarQRFallbackSVG('${tramite.id}')"
+        />
+      `;
+
+      document.getElementById('btnIrSeguimientoCargo').onclick = () => {
+        cambiarTab('consulta');
+        document.getElementById('inputBuscarCodigo').value = tramite.id;
+        mostrarResultadoTramite(tramite.id);
+      };
+    }
+
+    function generarQRFallbackSVG(seed) {
+      let celdas = '';
+      for (let y = 0; y < 9; y++) {
+        for (let x = 0; x < 9; x++) {
+          const esEsquina = (x < 3 && y < 3) || (x > 5 && y < 3) || (x < 3 && y > 5);
+          const hashBit = (seed.charCodeAt((x + y) % seed.length) + x * 7 + y * 13) % 2 === 0;
+          if (esEsquina || hashBit) {
+            celdas += `<rect x="${x * 14 + 4}" y="${y * 14 + 4}" width="12" height="12" fill="#0050a2" rx="2"/>`;
+          }
+        }
+      }
+      return `<svg width="132" height="132" viewBox="0 0 134 134" xmlns="http://www.w3.org/2000/svg">${celdas}</svg>`;
+    }
+
+    function nuevoTramite() {
+      document.getElementById('formMesaPartes').reset();
+      archivoSeleccionado = null;
+      hashCalculado = '';
+      document.getElementById('dropzonePdf').classList.remove('has-file');
+      document.getElementById('pdfNombreLabel').textContent = 'Haz clic aquí para seleccionar tu archivo PDF';
+      document.getElementById('pdfDetalleLabel').textContent = 'Peso máximo permitido: 10 MB · Se generará huella de integridad SHA-256';
+      document.getElementById('previewHashWrap').style.display = 'none';
+      document.getElementById('cargoContainer').style.display = 'none';
+      document.getElementById('contenedorFormulario').style.display = 'grid';
+    }
+
+    /* ---------- Consulta de Estado y Subsanación ---------- */
+    function renderChipsExpedientes() {
+      const db = SIRVE_DB.get();
+      const wrap = document.getElementById('chipsExpedientes');
+      wrap.innerHTML = db.tramites.slice(0, 6).map(t => `
+        <button type="button" class="chip-demo" onclick="consultarRapido('${t.id}')">
+          ${t.id} · ${t.estado}
+        </button>
+      `).join('');
+    }
+
+    function consultarRapido(codigo) {
+      document.getElementById('inputBuscarCodigo').value = codigo;
+      mostrarResultadoTramite(codigo);
+    }
+
+    function buscarTramiteForm(e) {
+      e.preventDefault();
+      const q = document.getElementById('inputBuscarCodigo').value.trim();
+      mostrarResultadoTramite(q);
+    }
+
+    function mostrarResultadoTramite(termino) {
+      const db = SIRVE_DB.get();
+      const q = termino.toLowerCase();
+      const tramite = db.tramites.find(
+        t => t.id.toLowerCase() === q || t.documentoId.toLowerCase() === q
+      );
+
+      const cont = document.getElementById('resultadoConsulta');
+      cont.style.display = 'block';
+
+      if (!tramite) {
+        cont.innerHTML = `
+          <div class="card" style="text-align:center; padding:32px;">
+            <div style="font-size:2rem; margin-bottom:8px;">🔍</div>
+            <h3 style="color:var(--primary); margin-bottom:6px;">No encontramos el expediente "${termino}"</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted);">
+              Verifica el código de cargo (ejemplo: <strong>MPV-2026-0001</strong>) o el DNI/RUC ingresado.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const club = db.clubes.find(c => c.id === tramite.clubId);
+      const badgeClass = {
+        'Recibido': 'badge-info',
+        'Observado': 'badge-warning',
+        'Derivado': 'badge-primary',
+        'En atención': 'badge-primary',
+        'Respondido': 'badge-success',
+        'Archivado': 'badge-neutral'
+      }[tramite.estado] || 'badge-neutral';
+
+      const ordenEstados = ['Recibido', 'Revisión', 'Derivado', 'Respondido', 'Archivado'];
+      const pasoActual =
+        tramite.estado === 'Recibido' ? 0 :
+        tramite.estado === 'Observado' ? 1 :
+        (tramite.estado === 'Derivado' || tramite.estado === 'En atención') ? 2 :
+        tramite.estado === 'Respondido' ? 3 : 4;
+
+      const stepperHTML = ordenEstados.map((label, idx) => {
+        let cls = '';
+        if (tramite.estado === 'Observado' && idx === 1) cls = 'observed';
+        else if (idx < pasoActual) cls = 'done';
+        else if (idx === pasoActual) cls = 'current';
+        const titulo = (tramite.estado === 'Observado' && idx === 1) ? 'Observado' : label;
+        return `
+          <div class="step-item ${cls}">
+            <div class="step-dot">${idx < pasoActual ? '✓' : idx + 1}</div>
+            <div class="step-label">${titulo}</div>
+          </div>
+        `;
+      }).join('');
+
+      const subsanacionHTML = tramite.estado === 'Observado' ? `
+        <div style="margin-top:18px; padding:16px; border-radius:10px; background:var(--warning-soft); border:1px solid #fde68a;">
+          <strong style="color:var(--warning); display:block; margin-bottom:6px;">
+            ⚠ Trámite observado: requiere subsanación
+          </strong>
+          <p style="font-size:0.84rem; color:#78350f; margin-bottom:12px;">
+            Adjunta el documento PDF corregido para reanudar la atención con el mismo código <strong>${tramite.id}</strong>.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <input type="file" id="inputSubsanarPdf" accept=".pdf" class="form-control" style="max-width:320px;" />
+            <button type="button" class="btn btn-accent btn-sm" onclick="subsanarTramite('${tramite.id}')">
+              Enviar Subsanación
+            </button>
+          </div>
+        </div>
+      ` : '';
+
+      cont.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span style="font-size:0.78rem; color:var(--text-muted);">${club ? club.nombre : tramite.clubId}</span>
+              <h3 class="card-title" style="font-size:1.2rem;">Expediente ${tramite.id}</h3>
+            </div>
+            <span class="badge ${badgeClass}" style="font-size:0.84rem; padding:6px 14px;">
+              Estado actual: ${tramite.estado}
+            </span>
+          </div>
+
+          <div class="stepper">${stepperHTML}</div>
+
+          <div class="cargo-meta" style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid var(--border); margin-bottom:18px;">
+            <div><span>Remitente</span><strong>${tramite.remitente}</strong></div>
+            <div><span>Tipo de trámite</span><strong>${tramite.tipo}</strong></div>
+            <div><span>Área actual</span><strong>${tramite.areaAsignada}</strong></div>
+            <div><span>Plazo límite</span><strong>${tramite.plazoLimite}</strong></div>
+            <div><span>Archivo vigente</span><strong>${tramite.archivo}</strong></div>
+            <div><span>Fecha de ingreso</span><strong>${tramite.fecha}</strong></div>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <span style="font-size:0.76rem; font-weight:600; color:var(--text-muted); text-transform:uppercase;">Asunto</span>
+            <p style="font-weight:600; margin-top:2px;">${tramite.asunto}</p>
+            <div class="hash-box" style="margin-top:8px;">SHA-256: ${tramite.hash}</div>
+          </div>
+
+          ${subsanacionHTML}
+
+          <div style="margin-top:22px;">
+            <h4 style="font-size:0.95rem; color:var(--primary); margin-bottom:12px;">Historial de Movimientos (Hoja de Ruta)</h4>
+            <div class="timeline">
+              ${tramite.historial.map(h => `
+                <div class="timeline-item">
+                  <div style="font-size:0.85rem; font-weight:700;">${h.accion}</div>
+                  <div style="font-size:0.76rem; color:var(--text-muted);">${h.fecha} · ${h.usuario}</div>
+                  <p style="font-size:0.82rem; color:#334155; margin-top:2px;">${h.nota}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function subsanarTramite(codigo) {
+      const input = document.getElementById('inputSubsanarPdf');
+      const file = input && input.files[0];
+      const nombreArchivo = file ? file.name : `SUBSANACION-${codigo}.pdf`;
+      const nuevoHash = await SIRVE_DB.generarHashSHA256(nombreArchivo + Date.now());
+
+      const db = SIRVE_DB.get();
+      const t = db.tramites.find(x => x.id === codigo);
+      if (!t) return;
+
+      const ahora = new Date();
+      const fecha = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')} ${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+
+      t.archivo = nombreArchivo;
+      t.hash = nuevoHash;
+      t.estado = 'Recibido';
+      t.historial.push({
+        fecha,
+        accion: 'Subsanación enviada por el remitente',
+        usuario: t.remitente,
+        nota: `Se cargó nuevo archivo corregido: ${nombreArchivo}.`
+      });
+
+      SIRVE_DB.save(db);
+      SIRVE_DB.registrarBitacora(t.remitente, 'Persona externa', 'Mesa de Partes', `Subsanó expediente ${codigo}.`);
+      mostrarToast(`Subsanación enviada para ${codigo}.`, 'success');
+      mostrarResultadoTramite(codigo);
+      renderChipsExpedientes();
+    }
+  </script>
+</body>
+</html>
